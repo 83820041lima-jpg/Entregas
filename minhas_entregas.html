@@ -1,0 +1,517 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Minhas Entregas">
+<title>Minhas Entregas</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&display=swap');
+
+  :root {
+    --bg: #F5F4F0;
+    --card: #FFFFFF;
+    --text: #1A1A18;
+    --muted: #6B6B66;
+    --hint: #ABABAB;
+    --border: #E2E1DB;
+    --green: #1D9E75;
+    --green-light: #EAF3DE;
+    --green-dark: #0F6E56;
+    --blue: #185FA5;
+    --blue-light: #E6F1FB;
+    --red: #A32D2D;
+    --red-light: #FCEBEB;
+    --amber: #854F0B;
+    --amber-light: #FAEEDA;
+    --radius: 14px;
+    --radius-sm: 8px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    max-width: 430px;
+    margin: 0 auto;
+  }
+
+  /* TOP BAR */
+  .topbar {
+    background: var(--card);
+    border-bottom: 1px solid var(--border);
+    padding: 16px 18px 12px;
+    position: sticky;
+    top: 0;
+    z-index: 10;
+  }
+  .topbar-row { display: flex; align-items: center; gap: 10px; }
+  .topbar-icon { font-size: 22px; }
+  .topbar-title { font-size: 18px; font-weight: 600; color: var(--text); flex: 1; }
+  .topbar-sub { font-size: 12px; color: var(--muted); margin-top: 2px; }
+
+  /* TABS */
+  .tabs {
+    display: flex;
+    background: var(--card);
+    border-bottom: 1px solid var(--border);
+    position: sticky;
+    top: 64px;
+    z-index: 9;
+  }
+  .tab {
+    flex: 1;
+    padding: 11px 4px 10px;
+    text-align: center;
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--muted);
+    cursor: pointer;
+    border-bottom: 2px solid transparent;
+    transition: color .15s, border-color .15s;
+  }
+  .tab.active { color: var(--text); border-bottom-color: var(--text); }
+
+  /* SCREENS */
+  .screen { display: none; padding: 14px; }
+  .screen.active { display: block; }
+
+  /* STATS */
+  .stats { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 14px; }
+  .stat { background: var(--card); border-radius: var(--radius); padding: 12px 14px; border: 1px solid var(--border); }
+  .stat-label { font-size: 11px; color: var(--muted); margin-bottom: 2px; }
+  .stat-val { font-size: 26px; font-weight: 600; }
+  .stat-val.green { color: var(--green); }
+
+  /* SEARCH */
+  .search-wrap { position: relative; margin-bottom: 12px; }
+  .search-wrap input { padding-left: 36px; }
+  .search-icon { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); font-size: 15px; pointer-events: none; }
+
+  /* INPUTS */
+  input[type=text], input[type=tel], input[type=search] {
+    width: 100%;
+    padding: 11px 13px;
+    font-size: 14px;
+    font-family: 'DM Sans', sans-serif;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    background: var(--card);
+    color: var(--text);
+    outline: none;
+    transition: border-color .15s;
+    margin-bottom: 10px;
+  }
+  input:focus { border-color: var(--text); }
+  input::placeholder { color: var(--hint); }
+
+  .field-label { font-size: 12px; font-weight: 500; color: var(--muted); margin-bottom: 4px; }
+
+  /* BUTTONS */
+  .btn-primary {
+    width: 100%;
+    padding: 13px;
+    font-size: 14px;
+    font-weight: 600;
+    font-family: 'DM Sans', sans-serif;
+    background: var(--text);
+    color: #fff;
+    border: none;
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+    transition: opacity .15s, transform .1s;
+    margin-top: 4px;
+  }
+  .btn-primary:active { opacity: 0.85; transform: scale(0.99); }
+
+  .btn-gps {
+    width: 100%;
+    padding: 11px;
+    font-size: 13px;
+    font-weight: 500;
+    font-family: 'DM Sans', sans-serif;
+    background: var(--blue-light);
+    color: var(--blue);
+    border: 1px solid #B5D4F4;
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+    margin-bottom: 6px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    transition: opacity .15s;
+  }
+  .btn-gps:active { opacity: 0.8; }
+
+  .btn-sm {
+    padding: 6px 12px;
+    font-size: 12px;
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 500;
+    border: 1px solid var(--border);
+    border-radius: 99px;
+    background: transparent;
+    color: var(--text);
+    cursor: pointer;
+    transition: background .15s;
+  }
+  .btn-sm:active { background: var(--bg); }
+  .btn-sm.red { border-color: #F7C1C1; color: var(--red); }
+  .btn-sm.green { border-color: #C0DD97; color: var(--green-dark); background: var(--green-light); }
+  .btn-sm.blue { border-color: #B5D4F4; color: var(--blue); background: var(--blue-light); }
+
+  /* CARDS */
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 13px 15px;
+    margin-bottom: 8px;
+  }
+  .card-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+  .card-name { font-size: 15px; font-weight: 600; color: var(--text); }
+  .card-info { font-size: 12px; color: var(--muted); margin-top: 3px; line-height: 1.6; }
+  .card-gps { font-size: 11px; color: var(--blue); margin-top: 2px; }
+  .card-actions { display: flex; gap: 6px; margin-top: 10px; flex-wrap: wrap; }
+  .today-label { font-size: 11px; font-weight: 500; color: var(--green); margin-top: 5px; }
+
+  /* TOGGLE */
+  .toggle-wrap { display: flex; flex-direction: column; align-items: center; gap: 3px; flex-shrink: 0; }
+  .toggle-text { font-size: 10px; color: var(--muted); }
+  .toggle {
+    width: 40px; height: 22px;
+    border-radius: 99px;
+    background: var(--border);
+    position: relative;
+    cursor: pointer;
+    border: none;
+    transition: background .2s;
+    flex-shrink: 0;
+  }
+  .toggle.on { background: var(--green); }
+  .toggle::after {
+    content: '';
+    position: absolute;
+    width: 18px; height: 18px;
+    border-radius: 50%;
+    background: white;
+    top: 2px; left: 2px;
+    transition: left .2s;
+    box-shadow: 0 1px 3px rgba(0,0,0,.15);
+  }
+  .toggle.on::after { left: 20px; }
+
+  /* GPS STATUS */
+  .gps-status {
+    font-size: 12px;
+    color: var(--muted);
+    text-align: center;
+    margin-bottom: 10px;
+    min-height: 18px;
+    line-height: 1.5;
+  }
+  .gps-status.ok { color: var(--green); }
+  .gps-status.err { color: var(--red); }
+
+  /* ROTA ITEMS */
+  .rota-item {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 11px 14px;
+    margin-bottom: 8px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .rota-num {
+    width: 28px; height: 28px;
+    border-radius: 50%;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    font-size: 12px;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    color: var(--muted);
+  }
+  .rota-info { flex: 1; }
+  .rota-name { font-size: 14px; font-weight: 600; }
+  .rota-sub { font-size: 11px; color: var(--muted); margin-top: 2px; line-height: 1.5; }
+
+  /* EMPTY */
+  .empty {
+    text-align: center;
+    color: var(--hint);
+    font-size: 13px;
+    padding: 2.5rem 1rem;
+    line-height: 1.7;
+  }
+
+  /* SUCCESS MSG */
+  .msg { text-align: center; font-size: 13px; min-height: 20px; margin-top: 8px; font-weight: 500; }
+  .msg.ok { color: var(--green); }
+  .msg.err { color: var(--red); }
+
+  /* SECTION TITLE */
+  .section-title { font-size: 12px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: .05em; margin: 4px 0 10px; }
+
+  /* DIVIDER */
+  hr { border: none; border-top: 1px solid var(--border); margin: 14px 0; }
+
+  /* INSTALAR BANNER */
+  .install-banner {
+    background: var(--amber-light);
+    border: 1px solid #FAC775;
+    border-radius: var(--radius-sm);
+    padding: 10px 13px;
+    font-size: 12px;
+    color: var(--amber);
+    margin-bottom: 14px;
+    line-height: 1.6;
+  }
+  .install-banner strong { font-weight: 600; }
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="topbar-row">
+    <span class="topbar-icon">📦</span>
+    <div>
+      <div class="topbar-title">Minhas Entregas</div>
+      <div class="topbar-sub" id="topbar-sub">Carregando...</div>
+    </div>
+  </div>
+</div>
+
+<div class="tabs">
+  <div class="tab active" onclick="showTab('clientes',this)">Clientes</div>
+  <div class="tab" onclick="showTab('cadastro',this)">+ Cadastrar</div>
+  <div class="tab" onclick="showTab('rota',this)">Rota do dia</div>
+</div>
+
+<!-- CLIENTES -->
+<div class="screen active" id="tab-clientes">
+  <div class="stats">
+    <div class="stat">
+      <div class="stat-label">Total de clientes</div>
+      <div class="stat-val" id="st-total">0</div>
+    </div>
+    <div class="stat">
+      <div class="stat-label">Na rota hoje</div>
+      <div class="stat-val green" id="st-hoje">0</div>
+    </div>
+  </div>
+
+  <div class="search-wrap">
+    <span class="search-icon">🔍</span>
+    <input type="search" id="search" placeholder="Buscar por nome ou telefone..." oninput="renderClientes()">
+  </div>
+
+  <div id="lista-clientes"></div>
+</div>
+
+<!-- CADASTRO -->
+<div class="screen" id="tab-cadastro">
+  <div class="section-title">Novo cliente</div>
+
+  <div class="field-label">Nome completo *</div>
+  <input type="text" id="c-nome" placeholder="Ex: João Silva">
+
+  <div class="field-label">Telefone</div>
+  <input type="tel" id="c-tel" placeholder="Ex: 91 99999-0000">
+
+  <hr>
+
+  <div class="field-label">Localização via GPS</div>
+  <button class="btn-gps" onclick="capturarGPS()">
+    <span>📍</span> Capturar minha localização agora
+  </button>
+  <div class="gps-status" id="gps-status">Toque para salvar o endereço automaticamente pelo GPS</div>
+
+  <div class="field-label">Ou digite o endereço</div>
+  <input type="text" id="c-end" placeholder="Ex: Rua das Flores, 123, Souza, Belém">
+
+  <button class="btn-primary" onclick="salvarCliente()">Salvar cliente</button>
+  <div class="msg" id="msg-salvo"></div>
+</div>
+
+<!-- ROTA -->
+<div class="screen" id="tab-rota">
+  <div class="section-title">Paradas de hoje</div>
+  <div id="lista-rota"></div>
+  <div id="btn-rota-wrap" style="display:none; margin-top:6px;">
+    <button class="btn-primary" onclick="abrirRotaCompleta()">🗺 Abrir rota completa no Google Maps</button>
+  </div>
+</div>
+
+<script>
+  let clientes = [];
+  let coordTemp = null;
+
+  function carregar() {
+    try { clientes = JSON.parse(localStorage.getItem('entregas_clientes') || '[]'); } catch(e) { clientes = []; }
+    renderClientes();
+  }
+
+  function salvarStorage() {
+    localStorage.setItem('entregas_clientes', JSON.stringify(clientes));
+  }
+
+  function showTab(name, el) {
+    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+    document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+    el.classList.add('active');
+    document.getElementById('tab-' + name).classList.add('active');
+    if (name === 'clientes') renderClientes();
+    if (name === 'rota') renderRota();
+  }
+
+  function capturarGPS() {
+    const st = document.getElementById('gps-status');
+    if (!navigator.geolocation) { st.className='gps-status err'; st.textContent='GPS não disponível neste dispositivo.'; return; }
+    st.className='gps-status'; st.textContent='Obtendo localização...';
+    navigator.geolocation.getCurrentPosition(
+      pos => {
+        coordTemp = { lat: pos.coords.latitude.toFixed(6), lng: pos.coords.longitude.toFixed(6) };
+        st.className = 'gps-status ok';
+        st.textContent = '✓ GPS capturado! Lat: ' + coordTemp.lat + '  Lng: ' + coordTemp.lng;
+      },
+      () => {
+        st.className = 'gps-status err';
+        st.textContent = 'Não foi possível obter o GPS. Verifique as permissões ou digite o endereço.';
+      }
+    );
+  }
+
+  function salvarCliente() {
+    const nome = document.getElementById('c-nome').value.trim();
+    const tel  = document.getElementById('c-tel').value.trim();
+    const end  = document.getElementById('c-end').value.trim();
+    const msg  = document.getElementById('msg-salvo');
+    if (!nome) { msg.className='msg err'; msg.textContent='Digite o nome do cliente.'; return; }
+    clientes.push({ id: Date.now(), nome, tel, end, coord: coordTemp, hoje: false });
+    salvarStorage();
+    document.getElementById('c-nome').value = '';
+    document.getElementById('c-tel').value  = '';
+    document.getElementById('c-end').value  = '';
+    document.getElementById('gps-status').className = 'gps-status';
+    document.getElementById('gps-status').textContent = 'Toque para salvar o endereço automaticamente pelo GPS';
+    coordTemp = null;
+    msg.className = 'msg ok';
+    msg.textContent = '✓ Cliente salvo com sucesso!';
+    setTimeout(() => msg.textContent = '', 2500);
+    atualizarStats();
+  }
+
+  function toggleHoje(id) {
+    const c = clientes.find(x => x.id === id);
+    if (c) { c.hoje = !c.hoje; salvarStorage(); renderClientes(); }
+  }
+
+  function excluir(id) {
+    if (!confirm('Excluir este cliente?')) return;
+    clientes = clientes.filter(x => x.id !== id);
+    salvarStorage();
+    renderClientes();
+  }
+
+  function atualizarStats() {
+    const total = clientes.length;
+    const hoje  = clientes.filter(c => c.hoje).length;
+    document.getElementById('st-total').textContent = total;
+    document.getElementById('st-hoje').textContent  = hoje;
+    document.getElementById('topbar-sub').textContent = total + ' clientes · ' + hoje + ' na rota hoje';
+  }
+
+  function renderClientes() {
+    atualizarStats();
+    const q = (document.getElementById('search').value || '').toLowerCase();
+    const lista = clientes.filter(c =>
+      c.nome.toLowerCase().includes(q) || (c.tel && c.tel.includes(q))
+    );
+    const el = document.getElementById('lista-clientes');
+    if (!lista.length) {
+      el.innerHTML = '<div class="empty">Nenhum cliente encontrado.<br>Cadastre seu primeiro cliente na aba <strong>+ Cadastrar</strong>.</div>';
+      return;
+    }
+    el.innerHTML = lista.map(c => `
+      <div class="card">
+        <div class="card-top">
+          <div style="flex:1">
+            <div class="card-name">${esc(c.nome)}</div>
+            ${c.tel ? `<div class="card-info">📞 ${esc(c.tel)}</div>` : ''}
+            ${c.end ? `<div class="card-info">📍 ${esc(c.end)}</div>` : ''}
+            ${c.coord ? `<div class="card-gps">🛰 GPS: ${c.coord.lat}, ${c.coord.lng}</div>` : ''}
+            ${c.hoje ? '<div class="today-label">✓ Na rota de hoje</div>' : ''}
+          </div>
+          <div class="toggle-wrap">
+            <button class="toggle ${c.hoje ? 'on' : ''}" onclick="toggleHoje(${c.id})"></button>
+            <span class="toggle-text">${c.hoje ? 'Hoje' : 'Hoje'}</span>
+          </div>
+        </div>
+        <div class="card-actions">
+          ${(c.coord || c.end) ? `<button class="btn-sm blue" onclick="abrirMaps(${c.id})">Ver no mapa</button>` : ''}
+          ${c.tel ? `<a href="tel:${c.tel}" style="text-decoration:none"><button class="btn-sm green">Ligar</button></a>` : ''}
+          <button class="btn-sm red" onclick="excluir(${c.id})">Excluir</button>
+        </div>
+      </div>
+    `).join('');
+  }
+
+  function renderRota() {
+    const hoje = clientes.filter(c => c.hoje);
+    const el   = document.getElementById('lista-rota');
+    const btn  = document.getElementById('btn-rota-wrap');
+    if (!hoje.length) {
+      el.innerHTML = '<div class="empty">Nenhum cliente marcado para hoje.<br>Na aba <strong>Clientes</strong>, ligue o botão verde nos clientes que vão receber entrega hoje.</div>';
+      btn.style.display = 'none';
+      return;
+    }
+    btn.style.display = 'block';
+    el.innerHTML = hoje.map((c, i) => `
+      <div class="rota-item">
+        <div class="rota-num">${i + 1}</div>
+        <div class="rota-info">
+          <div class="rota-name">${esc(c.nome)}</div>
+          <div class="rota-sub">
+            ${c.tel ? '📞 ' + esc(c.tel) + '<br>' : ''}
+            ${c.end ? '📍 ' + esc(c.end) : ''}
+            ${c.coord ? '<br>🛰 GPS salvo' : ''}
+          </div>
+        </div>
+        ${(c.coord || c.end) ? `<button class="btn-sm blue" onclick="abrirMaps(${c.id})">Mapa</button>` : ''}
+      </div>
+    `).join('');
+  }
+
+  function abrirMaps(id) {
+    const c = clientes.find(x => x.id === id);
+    if (!c) return;
+    const q = c.coord ? `${c.coord.lat},${c.coord.lng}` : encodeURIComponent(c.end);
+    window.open(`https://maps.google.com/?q=${q}`, '_blank');
+  }
+
+  function abrirRotaCompleta() {
+    const hoje = clientes.filter(c => c.hoje && (c.coord || c.end));
+    if (!hoje.length) return;
+    const pts = hoje.map(c => c.coord ? `${c.coord.lat},${c.coord.lng}` : encodeURIComponent(c.end));
+    window.open(`https://maps.google.com/maps/dir/${pts.join('/')}`, '_blank');
+  }
+
+  function esc(s) {
+    return (s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+  }
+
+  carregar();
+</script>
+</body>
+</html>
